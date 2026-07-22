@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя с любовью</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe5ec 0%, #ffc2d1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Конверт */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.5s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.03);
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #ff4d6d;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        /* Клапан конверта */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #ff758f;
+            transform-origin: top;
+            transition: transform 0.4s ease 0.2s;
+            z-index: 4;
+        }
+
+        /* Боковые стороны конверта внутри */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-left: 150px solid #ff5c7a;
+            border-right: 150px solid #ff5c7a;
+            border-top: 100px solid transparent;
+            z-index: 3;
+        }
+
+        /* Сердечко-замок */
+        .heart-seal {
+            position: absolute;
+            top: 90px;
+            left: 135px;
+            width: 30px;
+            height: 30px;
+            background: #fff;
+            transform: rotate(45deg);
+            z-index: 5;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .heart-seal::before, .heart-seal::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .heart-seal::before { left: -15px; }
+        .heart-seal::after { top: -15px; }
+
+        /* Текст-подсказка */
+        .hint {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            color: #ff4d6d;
+            font-size: 18px;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        /* Состояние открытия конверта */
+        .envelope-wrapper.open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .heart-seal {
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        /* Письмо (скрытое внутри) */
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 270px;
+            height: 180px;
+            background: #fff;
+            border-radius: 5px;
+            padding: 20px;
+            z-index: 2;
+            transition: all 0.6s ease;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        /* Анимация вылета письма на весь экран */
+        .envelope-wrapper.open .letter {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 90%;
+            max-width: 500px;
+            height: auto;
+            min-height: 400px;
+            z-index: 100;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(255, 77, 109, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Содержимое признания */
+        .letter-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease 0.6s;
+            text-align: center;
+            color: #4a4a4a;
+            line-height: 1.6;
+            font-size: 20px;
+        }
+
+        .envelope-wrapper.open .letter-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .letter h1 {
+            color: #ff4d6d;
+            font-size: 32px;
+            margin-bottom: 25px;
+            font-family: 'Georgia', serif;
+        }
+
+        .letter p {
+            margin-bottom: 15px;
+        }
+
+        .letter .signature {
+            margin-top: 30px;
+            font-style: italic;
+            color: #ff758f;
+            font-size: 22px;
+        }
+
+        /* Эффект падающих сердечек */
+        .heart-fall {
+            position: fixed;
+            top: -10vh;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 99;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelopeWrapper">
+        <div class="envelope">
+            <div class="heart-seal"></div>
+            <div class="letter">
+                <div class="letter-content">
+                    <h1>Моё сердце...</h1>
+                    <p>Я просто хочу, чтобы ты знаешь, как много ты значишь для меня. С каждым днём моя любовь к тебе становится только сильнее.</p>
+                    <p>Ты — мой самый любимый человек, моя поддержка, моё вдохновение и моё бесконечное счастье. Спасибо тебе за то, что ты есть!</p>
+                    <p class="signature">Люблю тебя всем сердцем ❤️</p>
+                </div>
+            </div>
+        </div>
+        <div class="hint" id="hintText">Нажми, чтобы открыть</div>
+    </div>
+
+    <script>
+        const wrapper = document.getElementById('envelopeWrapper');
+        const hint = document.getElementById('hintText');
+        let isOpen = false;
+
+        wrapper.addEventListener('click', () => {
+            if (!isOpen) {
+                wrapper.classList.add('open');
+                hint.style.display = 'none';
+                isOpen = true;
+                
+                // Запускаем бесконечный дождь из сердечек через секунду после открытия
+                setTimeout(() => {
+                    setInterval(createHeart, 300);
+                }, 600);
+            }
+        });
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-fall');
+            
+            // Случайный символ сердечка
+            const hearts = ['❤️', '💖', '💝', '💕', '💗'];
+            heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+            
+            // Случайные настройки размера, позиции и скорости
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * (30 - 15) + 15 + 'px';
+            heart.style.animationDuration = Math.random() * (5 - 3) + 3 + 's';
+            heart.style.opacity = Math.random() * (1 - 0.5) + 0.5;
+            
+            document.body.appendChild(heart);
+            
+            // Удаляем элемент после завершения анимации
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
